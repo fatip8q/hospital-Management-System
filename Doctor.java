@@ -23,6 +23,6 @@ public class Doctor extends Person {
 
     @Override
     public String toString(){
-        return super.toString() + "with proffesion: " + proffesion + "working times on ward: " + workingTimes ; 
+        return super.toString() + " with proffesion: " + proffesion + " ,working times on ward: " + workingTimes ; 
     }
 }
