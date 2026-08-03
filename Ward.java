@@ -43,6 +43,40 @@ public class Ward {
         return patients.size();
     }
 
+    public boolean admitPatient(Patient patient){
+        if(isFull()){
+            return false;
+        }
+
+        patients.add(patient);
+        patient.setAdmitted(true);
+        patient.setWard(this);
+        return true;
+    }
+
+    public boolean dischargePatient(Patient patient){
+        if (patients.remove(patient)) {
+            patient.setAdmitted(false);
+            patient.setWard(null);
+            return true;
+        }
+        return false ; 
+    }
+
+    public void addDoctor(Doctor doctor){   
+        doctors.add(doctor);
+        doctor.setWard(this);
+    }
+
+    public double getExtraMoney() {
+        switch (name.toLowerCase()) {
+            case "emergency": return 0.5;
+            case "surgery": return 0.3;
+            default: return 0.1;
+        }
+    }
+
+
     @Override
     public String toString(){
         return "we can admit " + getAdmits() + "/" + getCapacity() ; 
