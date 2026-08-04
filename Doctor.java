@@ -20,7 +20,7 @@ public class Doctor extends Person {
     public String getProffesion(){
         return proffesion;
     }
-    public String workingtimes(){
+    public String getWorkingtimes(){
         return workingTimes;
     }
     public int getMaxAppPerDay(){
@@ -29,7 +29,7 @@ public class Doctor extends Person {
     public List<Appointment> getAppointments(){
         return apps;
     }
-    public Ward getward(){
+    public Ward getWard(){
         return ward;
     }
     public void setProffesion(String proffesion){
