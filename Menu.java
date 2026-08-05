@@ -26,6 +26,7 @@ public class Menu {
             System.out.println("7. Show patient list");
             System.out.println("8. Show doctor list");
             System.out.println("9. Save and exit");
+            System.out.println("10. hospital admin page");
             System.out.println("0. Exit without saving");
             System.out.println("Choose option: ");
 
@@ -60,6 +61,9 @@ public class Menu {
                     System.out.println("Exiting...");
                     return;
                 }
+                case 10: 
+                    adminPage();
+                    break;
                 case 0 : {
                     System.out.println("Exiting without saving.");
                     return;
@@ -68,6 +72,77 @@ public class Menu {
                      System.out.println(Colors.RED + "Invalid option." + Colors.RESET);
             }
         }
+    }
+
+    private void adminPage() {
+        while (true) {
+            System.out.println("=====add new=====");
+            System.out.println("1. Add new ward");
+            System.out.println("2. Add new doctor");
+            System.out.println("3.back to main menu");
+            System.out.println("choose option: ");
+
+            int choice = Integer.parseInt(scanner.nextLine());
+            switch (choice) {
+                case 1:
+                    addWard();
+                    break;
+                case 2:
+                    addDoctor();
+                    break;
+                case 3:
+                    System.out.println(Colors.RED + "returning to main menu ...." + Colors.RESET);
+                    return;
+                default:
+                    System.out.println(Colors.RED + "invalid option " + Colors.RESET);
+            }
+        }
+    }
+
+    private void addDoctor() {
+        //String id , String name , String family , String proffesion , String workingTimes , int maxAppPerDay
+        System.out.println("enter an Id: ");
+        String id = scanner.nextLine();
+        System.out.println("enter doctor's name: ");
+        String name = scanner.nextLine();
+        System.out.println("enter doctor's proffesion: ");
+        String prof = scanner.nextLine();
+        System.out.println("enter doctor's workingtimes (like 18:00-23:00");
+        String workingTimes = scanner.nextLine();
+        System.out.println("enter doctor's max Appointments");
+        int ma = Integer.parseInt(scanner.nextLine());
+
+        Doctor d = new Doctor(id, name, name, prof, workingTimes, ma);
+
+        System.out.println("available wards : ");
+        List<Ward> wards = hospital.getWards();
+        for (int i = 0; i < wards.size(); i++) {
+            System.out.println(Colors.BLUE + (i + 1) + wards.get(i).getName() + Colors.RESET);
+        }
+        System.out.println("select ward for doctor: ");
+        int wIndex = Integer.parseInt(scanner.nextLine());
+        Ward selectedW = wards.get(wIndex);
+        selectedW.addDoctor(d);
+        hospital.getDoctors().add(d);
+        System.out.println(Colors.GREEN+"Dr. " +d.getName() + " " + d.getFamily() +  "added succesfully to " +selectedW.getName()+ Colors.RESET);
+
+    }
+
+    private void addWard() {
+        // String name , int capacity 
+        System.out.println("enter new ward name: ");
+
+        
+        String newWard = scanner.nextLine();
+        
+        System.out.println("enter ward's capacity");
+        int capacity = Integer.parseInt(scanner.nextLine());
+
+        Ward ward = new Ward(newWard, capacity);
+        hospital.getWards().add(ward);
+        System.out.println(Colors.GREEN + "ward added succesfully" + Colors.RESET);
+
+
     }
 
     private void showDoctors() {
