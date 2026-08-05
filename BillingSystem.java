@@ -1,4 +1,7 @@
-public class BillingSystem {
+import java.io.Serializable;
+
+public class BillingSystem implements Serializable{
+    private static final long serialVersionUID = 1L;
     private double totalIncome;
     private static final double BASE_COST = 100_00.0; 
     private static final double BONUS_MONEY = 500_00.0; 

@@ -1,10 +1,12 @@
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
 
 public class Menu {
     private Hospital hospital ; 
     private Scanner scanner;
+    
 
     public Menu(){
         hospital = DataManager.loadData();
@@ -13,6 +15,7 @@ public class Menu {
 
     public void start(){
         while (true) {
+            showMenuHeader();
             System.out.println("\n===== Hospital Management System =====");
             System.out.println("1. Register new patient");
             System.out.println("2. Admit patient to ward");
@@ -24,7 +27,7 @@ public class Menu {
             System.out.println("8. Show doctor list");
             System.out.println("9. Save and exit");
             System.out.println("0. Exit without saving");
-            System.out.print("Choose option: ");
+            System.out.println("Choose option: ");
 
             int choice = Integer.parseInt(scanner.nextLine());
             switch (choice) {
@@ -62,7 +65,7 @@ public class Menu {
                     return;
                 }
                 default :
-                     System.out.println("Invalid option.");
+                     System.out.println(Colors.RED + "Invalid option." + Colors.RESET);
             }
         }
     }
@@ -70,11 +73,11 @@ public class Menu {
     private void showDoctors() {
         List<Doctor> doctors = hospital.getDoctors();
         if (doctors.isEmpty()) {
-            System.out.println("no doctors here");
+            System.out.println(Colors.RED+"no doctors here"+Colors.RESET);
         } else {
             for (Doctor doctor : doctors) {
                 System.out.println("doctors list: ");
-                System.out.println("Dr. " + doctor.getName() + " " +doctor.getFamily() + ": " + doctor.getAppointments().size() + "/" + doctor.getMaxAppPerDay());
+                System.out.println(Colors.BLUE + "Dr. " + doctor.getName() + " " +doctor.getFamily() + ": " + doctor.getAppointments().size() + "/" + doctor.getMaxAppPerDay()+Colors.RESET);
             }
         }
     }
@@ -82,19 +85,29 @@ public class Menu {
     private void showPatients() {
         List<Patient> patients = hospital.getPatients();
         if(patients.isEmpty()){
-            System.out.println("there is no patient here");
+            System.out.println(Colors.RED + "there is no patient here" + Colors.RESET);
         }
         System.out.println("patient list: ");
         for (Patient patient : patients) {
             
-            System.out.println("Mr / Ms: " + patient.getName() + " "+patient.getFamily());
+            System.out.println(Colors.GREEN+"Mr / Ms: " + patient.getName() + " "+patient.getFamily() +Colors.RESET);
         }
     }
 
     private void completeAppointment() {
+        List<Patient> patients = hospital.getPatients();
+        System.out.println("patient list: ");
+        for (Patient patient : patients) {
+            
+            System.out.println(Colors.BLUE+ "-- Mr / Ms: " + patient.getName() + " "+patient.getFamily() + patient.getId() +Colors.RESET);
+        }
         System.out.print("Enter patient ID: ");
         String pid = scanner.nextLine();
         Patient p = hospital.findPatientById(pid);
+        if (p ==null) {
+            System.out.println(Colors.RED + "patient not found" + Colors.RESET);
+            return;
+        }
         //98 is ai 
         List<Appointment> pending = p.getApp().stream().filter(a -> !a.isCompleted()).toList();
         System.out.println("Pending appointments:");
@@ -108,51 +121,87 @@ public class Menu {
     }
 
     private void scheduleAppointment() {
+        List<Patient> patients = hospital.getPatients();
+        System.out.println("patient list: ");
+        for (Patient patient : patients) {
+            
+            System.out.println(Colors.BLUE + "-- Mr / Ms: " + patient.getName() + " "+patient.getFamily()+ " " + patient.getId() + Colors.RESET);
+        }
         System.out.println("enter patient id: ");
         String patientId = scanner.nextLine();
         Patient patinet = hospital.findPatientById(patientId);
+        List<Doctor> doctors = hospital.getDoctors();
+        System.out.println("doctor list: ");
+        for (Doctor doctor: doctors) {
+            
+            System.out.println(Colors.BLUE + "-- Dr. : " + doctor.getName() + " "+doctor.getFamily() + Colors.GREEN + " id: " + Colors.RESET + Colors.BLUE+ doctor.getId() +Colors.RESET  + Colors.GREEN+" ward: " + Colors.RESET +Colors.BLUE + doctor.getWard() +Colors.RESET+ Colors.GREEN+ 
+                " times: " +Colors.RESET +Colors.BLUE+ doctor.getWorkingtimes()+ Colors.RESET);
+        }
         System.out.println("enter doctor id: ");
         String doctorId =scanner.nextLine();
+        Doctor doc = hospital.findDoctorById(doctorId);
+        if (doc == null) {
+            System.out.println(Colors.RED + "doctor not found" + Colors.RESET);
+            return;
+        }
         //ai
         System.out.print("Enter hour (0-23): ");
         int hour = Integer.parseInt(scanner.nextLine());
         if (hour < 0 || hour > 23) {
-            System.out.println("Invalid hour.");
+            System.out.println(Colors.RED + "Invalid hour." + Colors.RED);
             return;
         }
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime dt = LocalDateTime.of(now.getYear(), now.getMonth(), now.getDayOfMonth(), hour, 0);
         if (dt.isBefore(now)) {
-            System.out.println("Appointment time must be in the future.");
+            System.out.println(Colors.RED + "Appointment time must be in the future." + Colors.RESET);
             return;
         }
         if(hospital.scheduleAppointment(patinet, doctorId, dt)){
-            System.out.println("appointment ok.");
+            System.out.println(Colors.GREEN +"appointment ok." + Colors.RESET);
         } else { 
-            System.out.println("apointment not ok.");
+            System.out.println(Colors.RED + "apointment not ok." + Colors.RESET);
         }
     }
 
     private void dischargePatient() {
+        List<Patient> patients = hospital.getPatients();
+        System.out.println("patient list: ");
+        for (Patient patient : patients) {
+            
+            System.out.println(Colors.BLUE+"-- Mr / Ms: " + patient.getName() + " "+patient.getFamily() + " " + patient.getId() +Colors.RESET);
+        }
         System.out.println("enter patient id: ");
         String id = scanner.nextLine();
         Patient patient = hospital.findPatientById(id);
         if (patient == null) {
-            System.out.println("patient not found ");
+            System.out.println(Colors.RED + "patient not found " + Colors.RESET);
         }
         hospital.dischargePatient(patient);
     }
 
     private void admitPatient() {
+        List<Patient> patients = hospital.getPatients();
+        System.out.println("patient list: ");
+        for (Patient patient : patients) {
+            
+            System.out.println(Colors.BLUE + "-- Mr / Ms: " + patient.getName() + " "+patient.getFamily()  + Colors.GREEN+ " id: "+Colors.RESET + patient.getId() +Colors.RESET);
+        }
+
         System.out.println("enter patient id:");
         String id = scanner.nextLine();
         Patient patient = hospital.findPatientById(id);
+        if (patient == null) {
+            System.out.println(Colors.RED + "patient not found" +Colors.RESET);
+            return;
+        }
         System.out.println("enter ward name: ");
+        System.out.println(Colors.BLUE + "Emergency/Internal/Surgery" + Colors.RESET);
         String wardName = scanner.nextLine();
         if (hospital.admitPatient(patient, wardName)) {
-            System.out.println("admit success");
+            System.out.println(Colors.GREEN + "admit success" + Colors.RESET);
         } else { 
-            System.out.println("admit failed");
+            System.out.println(Colors.RED+"admit failed"+Colors.RESET);
         }
     }
 
@@ -160,7 +209,7 @@ public class Menu {
         System.out.println("enter patient Id: ");
         String id = scanner.nextLine();
         if(hospital.findPatientById(id) != null){
-            System.out.println("patient already exist with this id!");
+            System.out.println(Colors.RED+"patient already exist with this id!"+Colors.RESET);
             return;
         }
         System.out.println("enter patient name: ");
@@ -171,7 +220,19 @@ public class Menu {
         String disease = scanner.nextLine();
         Patient patient = new Patient(id, name, family,disease);
         hospital.getPatients().add(patient);
-        System.out.println("patient registered: " + patient);
+        System.out.println(Colors.GREEN + "patient registered: " + patient + Colors.RESET);
     }
+
+    //ai
+    private void showMenuHeader() {
+    LocalDateTime now = LocalDateTime.now();
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+    String formattedDateTime = now.format(formatter);
+    
+    System.out.println("═══════════════════════════════════════════");
+    System.out.println("     🏥 سیستم مدیریت بیمارستان");
+    System.out.println("     📅 " + formattedDateTime);
+    System.out.println("═══════════════════════════════════════════");
+}
     
 }

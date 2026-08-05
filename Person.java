@@ -1,4 +1,7 @@
-public abstract class Person{
+import java.io.Serializable;
+
+public abstract class Person implements Serializable{
+    private static final long serialVersionUID = 1L;
     public String id;
     public String name;
     public String family;
@@ -31,7 +34,7 @@ public abstract class Person{
 
     @Override
     public String toString(){
-        return "id:" + id + " name: " + name + " family: " + family;
+        return "id: " + id + " name: " + name + " family: " + family;
     }
 
 }

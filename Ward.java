@@ -1,7 +1,9 @@
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Ward {
+public class Ward implements Serializable{
+    private static final long serialVersionUID = 1L;
     private String name; 
     private int capacity;
     private List<Patient> patients;

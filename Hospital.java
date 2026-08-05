@@ -1,9 +1,11 @@
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class Hospital {
+public class Hospital implements Serializable{
+    private static final long serialVersionUID = 1L;
     //Ai
     private static Hospital instance;
 
@@ -86,13 +88,24 @@ public class Hospital {
 
     public boolean admitPatient(Patient patient , String wardName){
         Ward ward = findWardByName(wardName);
-
+        if (ward == null) {
+            System.out.println(Colors.RED + "ward not found" + Colors.RESET);
+            return false;
+        }
+        if(ward.isFull()){
+            System.out.println(Colors.RED + "ward is full" + Colors.RESET);
+            return false;
+        }
+        if (patients.contains(patient)) {
+            System.out.println(Colors.RED + "patient already registered" + Colors.RESET);
+            return false;
+        }
         if(!patients.contains(patient)){
             patients.add(patient);
         }
         if (ward.admitPatient(patient)) {
             billingsystem.chargePatient(patient, ward);
-            System.out.println("Patient " + patient.getName() + patient.getFamily() + " admitted to " + wardName);
+            System.out.println(Colors.GREEN + "Patient " + patient.getName() + patient.getFamily() + " admitted to " + wardName + Colors.RESET);
             
             return true;
         }
@@ -101,11 +114,15 @@ public class Hospital {
 
     public boolean dischargePatient(Patient patient){
         Ward ward =patient.getWard();
+        if (ward == null) {
+            System.out.println(Colors.RED + "patient not admiited" + Colors.RESET);
+            return false;
+        }
         if (ward.dischargePatient(patient)) {
             System.out.println("patient: " + patient.getName() + patient.getFamily() + "discharged");
             if(ward.isEmpty()){
                 ward.getExtraMoney();
-                System.out.println("ward: " + ward.getName() +" is now empty ,perfect");
+                System.out.println(Colors.GREEN +"ward: " + ward.getName() +" is now empty ,perfect" + Colors.RESET);
             }
             return true;
         }
@@ -115,17 +132,24 @@ public class Hospital {
     //Ai
     public boolean scheduleAppointment(Patient patient, String doctorId, LocalDateTime dateTime) {
         Doctor doctor = findDoctorById(doctorId);
-        
+        if (doctor == null) {
+            System.out.println(Colors.RED + "doctor not found" + Colors.RESET);
+            return false;
+        }
+        if (doctor.getWard() == null) {
+            System.out.println(Colors.RED+"no ward for this doctor"+Colors.RESET);
+            return false;
+        }
         int hour = dateTime.getHour();
         String[] hours = doctor.getWorkingtimes().split("-");
         int start = Integer.parseInt(hours[0].split(":")[0]);
         int end = Integer.parseInt(hours[1].split(":")[0]);
         if (hour < start || hour >= end) {
-            System.out.println("Appointment time outside doctor's working hours.");
+            System.out.println(Colors.RED+"Appointment time outside doctor's working hours."+Colors.RESET);
             return false;
         }
         if (!doctor.haveTime()) {
-            System.out.println("Doctor's appointment capacity full for today.");
+            System.out.println(Colors.RED+"Doctor's appointment capacity full for today."+Colors.RESET);
             return false;
         }
         
@@ -143,17 +167,17 @@ public class Hospital {
         }
         app.setCompleted(true);
         app.getDoctor().removeApps(app);
-        System.out.println("Appointment completed.");
+        System.out.println(Colors.GREEN + "Appointment completed." + Colors.RESET);
     }
 
     public void showStatus(){
-        System.out.println("--hospital status--");
+        System.out.println(Colors.BLUE + "--hospital status--" + Colors.RESET);
         System.out.println("total patients: " + patients.size());
         for (Ward ward : wards) {
             System.out.println(ward);
             //ai
-            System.out.println("  Doctors: " + ward.getDoctors().stream().map(Doctor::getName).collect(Collectors.joining(", ")));
-            System.out.println("  Patients: " + ward.getPatients().stream().map(Patient::getName).collect(Collectors.joining(", ")));
+            System.out.println(Colors.BLUE + "  Doctors: " + ward.getDoctors().stream().map(Doctor::getName).collect(Collectors.joining(", ")) + Colors.RESET);
+            System.out.println(Colors.BLUE + "  Patients: " + ward.getPatients().stream().map(Patient::getName).collect(Collectors.joining(", "))+ Colors.RESET);
 
 
         }
