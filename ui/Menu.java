@@ -1,7 +1,16 @@
+package ui;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
+
+import model.Appointment;
+import model.Colors;
+import model.Doctor;
+import model.Hospital;
+import model.Patient;
+import model.Ward;
+import service.DataManager;
 
 public class Menu {
     private Hospital hospital ; 
@@ -134,7 +143,6 @@ public class Menu {
 
         
         String newWard = scanner.nextLine();
-        
         System.out.println("enter ward's capacity");
         int capacity = Integer.parseInt(scanner.nextLine());
 
